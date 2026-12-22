@@ -81,7 +81,7 @@ RETURN CALCULATE(MAX('0050_daily'[vol_20d]), '0050_daily'[date] = LastDay)
 
 ## AI 使用說明
 
-匯出程式、DAX 公式與說明文件由 AI 協助撰寫，製作步驟由 AI 引導。我負責準備資料、在 Power BI 中實際製作、檢查數字與解讀結果。
+使用 AI 協助撰寫程式、DAX 公式與說明文件。資料準備、Power BI 製作、數字檢查與結果解讀由我完成。
 
 ---
 
