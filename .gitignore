@@ -1,0 +1,5 @@
+# 原始資料與含資料的 Power BI 檔不公開
+*.db
+*.csv
+*.pbix
+__pycache__/
