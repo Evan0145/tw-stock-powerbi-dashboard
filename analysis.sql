@@ -87,3 +87,30 @@ WITH ranked AS (
 SELECT "產業別", "股票名稱", "年增率"
 FROM ranked
 WHERE 名次 = 1;
+
+-- 問題 7：如果門檻不是 1 億元，結論會變嗎？
+-- 發現：門檻設為 5,000 萬、1 億或 3 億元，前 10 名的建材營造業都降至 1 到 2 家，結論不變。
+-- 1 億元保留 1,374 家（約 69%），3 億元只剩 842 家（約 42%）。
+WITH thresholds(門檻_千元) AS (
+    VALUES (0), (50000), (100000), (300000)
+),
+ranked AS (
+    SELECT t.門檻_千元, s."產業別", r."去年同月增減(%)" AS 年增率,
+           ROW_NUMBER() OVER (
+               PARTITION BY t.門檻_千元
+               ORDER BY r."去年同月增減(%)" DESC
+           ) AS 名次
+    FROM thresholds AS t
+    JOIN monthly_revenue AS r ON r."去年當月營收" >= t.門檻_千元
+    JOIN stockList AS s ON r.stock_id = s.stock_id
+    WHERE strftime('%Y-%m', r.date) = '2026-12'
+    AND s."產業別" IS NOT NULL
+)
+SELECT 門檻_千元 / 100000.0 AS 門檻_億元,
+       COUNT(*) AS 符合家數,
+       SUM(CASE WHEN 名次 <= 10 AND "產業別" = '建材營造業' THEN 1 ELSE 0 END) AS 前10名建材家數,
+       MAX(年增率) AS 第1名年增率,
+       MIN(CASE WHEN 名次 <= 10 THEN 年增率 END) AS 第10名年增率
+FROM ranked
+GROUP BY 門檻_千元
+ORDER BY 門檻_千元;
